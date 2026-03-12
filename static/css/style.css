@@ -256,19 +256,19 @@ table {
 }
 
 .table-wrapper-vertical table {
-    width: 100%;
-    table-layout: fixed;
+    width: 100%; /* makes the table span the full width */
+    table-layout: fixed; /* makes column widths determined by the first row */
     border-collapse: separate;
 }
 
 .table-wrapper-vertical table th, .table-wrapper-vertical table td {
-    width: 14.29%;
+    width: 14.29%; /* width of each individual cell 100/7 = 14.29 */
     padding: 8px;
     text-align: center;
-    border: 1px solid;
-    height: 50px;
+    border: 1px solid #ddd;
+    height: 75px; /* standardizes cell height */
 }
 
-.table-wrapper-vertical table td {
-    border: 1px solid;
+.table-wrapper-vertical table td:hover {
+    background-color: lightgrey;
 }
