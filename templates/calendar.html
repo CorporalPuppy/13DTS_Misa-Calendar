@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <h1>Tutors</h1>
+    <div class="table-wrapper-vertical">
+        <table>
+            <tr>
+                <th></th>
+                {% for day in days_of_the_week %}
+                    <th>{{ day }}</th>
+                {% endfor %}
+            </tr>
+            {% for hour in range(0, 24) %}
+            <tr>
+                <td>{{ "%02d"|format(hour) }}:00</td>
+                {% for day in days_of_the_week %}
+                    <td></td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <td>{{ "%02d"|format(hour) }}:30</td>
+                {% for day in days_of_the_week %}
+                    <td></td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+
+{% endblock %}
