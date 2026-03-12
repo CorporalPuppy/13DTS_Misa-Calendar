@@ -6,6 +6,8 @@ app = Flask(__name__)
 
 DATABASE = 'MainCalendar'
 
+days_of_the_week = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
 
 def create_db_connection(db_file):
     """
@@ -46,7 +48,7 @@ def render_home_page():
     query = "SELECT * FROM meetings"
     meetings_list = create_table(DATABASE, query)
 
-    return render_template('home.html', list_of_meetings=meetings_list)
+    return render_template('home.html', list_of_meetings=meetings_list, days_of_the_week=days_of_the_week)
 
 
 @app.route('/login')

@@ -247,3 +247,28 @@ table {
         transform: translateY(0);
     }
 }
+
+.table-wrapper-vertical {
+    width: 100%;
+  height: 600px; /* Set a fixed height for the scrollable area */
+  overflow-y: auto; /* Add vertical scrollbar when content overflows */
+  overflow-x: hidden; /* Hide horizontal overflow if not needed */
+}
+
+.table-wrapper-vertical table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+}
+
+.table-wrapper-vertical table th, .table-wrapper-vertical table td {
+    width: 14.29%;
+    padding: 8px;
+    text-align: center;
+    border: 1px solid;
+    height: 50px;
+}
+
+.table-wrapper-vertical table td {
+    border: 1px solid;
+}
