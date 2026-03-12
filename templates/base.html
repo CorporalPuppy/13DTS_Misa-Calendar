@@ -9,13 +9,20 @@
 </head>
 
 <body>
-    <div>
-        <nav>
-            <a href=""></a>
-        </nav>
-    </div>
-    <div>
-        {% block main %}
+    <nav>
+        <div class="container">
+            <div class="navbar-brand">Tutor Calendar</div>
+            <div class="navbar-links">
+                <a href="/">Home</a>
+                <a href="/login">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <main>
+            {% block main %}{% endblock %}
+        </main>
     </div>
 </body>
 

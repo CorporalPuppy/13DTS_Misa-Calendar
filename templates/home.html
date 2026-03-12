@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <h1>Tutors</h1>
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+        </tr>
+        {% for meeting in list_of_meetings %}
+        <tr>
+            <td>{{ meeting[1] }}/{{ meeting[2] }}/{{ meeting[3] }}</td>
+            <td>From {{ meeting[4] }}:{{ meeting[5] }} To {{ meeting[6] }}:{{ meeting[7] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+{% endblock %}
