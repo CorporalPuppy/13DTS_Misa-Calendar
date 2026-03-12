@@ -107,11 +107,13 @@ def render_calendar_page(week_no):
 
     # query request
     query = "SELECT * FROM meetings WHERE day IN " + day_range + " AND year IN " + year_range + " AND month IN " + month_range
-    print(query)
     meetings_list = create_table(DATABASE, query)
 
+    print(meetings_list)
     # make a 2D list that simulates the calendar
-
+    timetable = []
+    for row in range(48):
+        timetable.append(1)
 
     return render_template('calendar.html', days_of_the_week=days_of_the_week)
 
