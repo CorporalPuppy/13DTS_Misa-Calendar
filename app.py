@@ -72,11 +72,18 @@ def render_calendar_page(week_no):
     # make a list of the next 6 day's in day form
     first_weekday_of_month, last_day_of_month = calendar.monthrange(current_datetime.year, current_datetime.month)
     custom_day_list = []
+    months_included_draft = [current_datetime.month]
     for i in range(7):
         day_to_add = current_datetime.day + i
         if day_to_add > last_day_of_month:
             day_to_add = day_to_add - last_day_of_month
+            # add the month that is affected while updating the month to the next year if month is 13
+            if (current_datetime.month + 1) > 12:
+                months_included_draft.append(current_datetime.month - 12)
+            else:
+                months_included_draft.append(current_datetime.month+1)
         custom_day_list.append(day_to_add)
+    months_included = list(set(months_included_draft))
 
     # change lists in string characters
     day_range = '('
@@ -86,10 +93,25 @@ def render_calendar_page(week_no):
         else:
             day_range += str(custom_day_list[i]) + ', '
 
+    month_range = '('
+    for i in range(len(months_included)):
+        if i == (len(months_included)-1):
+            month_range += str(months_included[i]) + ')'
+        else:
+            month_range += str(months_included[i]) + ', '
+
+    if months_included[-1] < months_included[0]:
+        year_range = "(" + str(current_datetime.year) + ', ' + str(current_datetime.year + 1) + ")"
+    else:
+        year_range = "(" + str(current_datetime.year) + ")"
+
     # query request
-    query = "SELECT * FROM meetings WHERE day IN " + day_range
+    query = "SELECT * FROM meetings WHERE day IN " + day_range + " AND year IN " + year_range + " AND month IN " + month_range
+    print(query)
     meetings_list = create_table(DATABASE, query)
-    print(meetings_list)
+
+    # make a 2D list that simulates the calendar
+
 
     return render_template('calendar.html', days_of_the_week=days_of_the_week)
 
