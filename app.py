@@ -129,7 +129,7 @@ def render_calendar_page(week_no):
     query = "SELECT * FROM meetings WHERE day IN " + day_range_query + " AND year IN " + year_range_query + " AND month IN " + month_range_query
     meetings_list = create_table(DATABASE, query)
 
-    # make a 2D list that simulates the calendar
+    # initialize an empty 2d list with 7 days and 48 values inside each
     timetable = []  # will be the list that will have
     # note that the timetable[0] will be a list of the time for a single day
     for day in range(7):  # 7 days so 7 values/rows
@@ -138,14 +138,19 @@ def render_calendar_page(week_no):
             day_list.append(0)
         timetable.append(day_list)
 
-    for x in range(len(meetings_list)):
-        for i in days_included:  # for every single meeting check if the day matches the next days
-            if meetings_list[x][1] == i:  # runs if the day of the meeting needs to be displayed
-                # edit timetable for that day
-                timetable[]
+    for meeting in meetings_list:
+        meeting_id, day, month, year, sh, sm, eh, em, student_id, teacher_id = meeting
+        # check if the meeting falls in the next 7 days
+        if day in days_included:
+            day_index = days_included.index(day)
+            start_block = sh * 2 + (sm // 30)
+            end_block = eh * 2 + (em // 30)
 
+            # update timetable to 1's
+            for block in range(start_block, end_block):
+                timetable[day_index][block] = 1
 
-    return render_template('calendar.html', weekdays=weekday_str_included, days=days_included)
+    return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included)
 
 
 @app.route('/login')

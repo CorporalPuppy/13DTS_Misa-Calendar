@@ -272,3 +272,7 @@ table {
 .table-wrapper-vertical table td:hover {
     background-color: lightgrey;
 }
+
+.used_table_block {
+    background-color: blue;
+}

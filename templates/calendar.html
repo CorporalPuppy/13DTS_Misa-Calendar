@@ -13,17 +13,20 @@
                     </th>
                 {% endfor %}
             </tr>
-            {% for hour in range(0, 24) %}
+
+            {% for block in range(48) %}
             <tr>
-                <td>{{ hour }}:00</td>
-                {% for day in weekdays %}
-                    <td></td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>{{ hour }}:30</td>
-                {% for day in weekdays %}
-                    <td></td>
+                <td>
+                    {% set hour = block // 2 %}
+                    {% set minute = (block % 2) * 30 %}
+                    {{ hour }}:{{ "%02d"|format(minute) }}
+                </td>
+                {% for day in range(7) %}
+                    {% if timetable[day][block] == 1 %}
+                        <td class="used_table_block"></td>
+                    {% else %}
+                        <td></td>
+                    {% endif %}
                 {% endfor %}
             </tr>
             {% endfor %}
