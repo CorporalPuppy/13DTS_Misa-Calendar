@@ -6,26 +6,27 @@
         <table>
             <tr>
                 <th></th>
-                {% for day in days_of_the_week %}
-                    <th>{{ day }}</th>
+                {% for i in range(weekdays|length) %}
+                    <th>
+                        <p>{{ weekdays[i] }}</p>
+                        <h3>{{ days[i] }}</h3>
+                    </th>
                 {% endfor %}
             </tr>
             {% for hour in range(0, 24) %}
             <tr>
-                <td>{{ "%02d"|format(hour) }}:00</td>
-                {% for day in days_of_the_week %}
+                <td>{{ hour }}:00</td>
+                {% for day in weekdays %}
                     <td></td>
                 {% endfor %}
             </tr>
             <tr>
-                <td>{{ "%02d"|format(hour) }}:30</td>
-                {% for day in days_of_the_week %}
+                <td>{{ hour }}:30</td>
+                {% for day in weekdays %}
                     <td></td>
                 {% endfor %}
             </tr>
             {% endfor %}
         </table>
     </div>
-
-
 {% endblock %}

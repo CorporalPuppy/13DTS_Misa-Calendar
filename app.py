@@ -45,6 +45,22 @@ def create_table(db_file, query, field_parameters=()):
     return results
 
 
+def convert_list_to_query_string(target_list):
+    """
+    This function converts the passed list into a string with the format '(value, value)'
+    :param target_list: the target lists to convert into a string
+    :return: returns a string
+    """
+    output_list = '('
+    for i in range(len(target_list)):
+        # checks if its the last value in the list in oder to close string with ')'
+        if i == (len(target_list) - 1):
+            output_list += str(target_list[i]) + ')'
+        else:
+            output_list += str(target_list[i]) + ', '
+    return output_list
+
+
 @app.route('/')
 def render_home_page():
     return render_template('home.html')
@@ -52,70 +68,84 @@ def render_home_page():
 
 @app.route('/calendar/<week_no>')
 def render_calendar_page(week_no):
+    """
+
+    :param week_no:
+    :return:
+    """
+
+    """
+    Variable Formatting Notes:
+    day_range_query/month_range_query/year_range_query = a string version of days_included/months_included/year_included
+    """
     # note .day returns the day .month returns the month
     current_datetime = datetime.now()  # gets the full year-day-month hour-min-sec in datetime format
-    current_weekday_int = int(datetime.now().weekday())  # gets the current day of the week as monday=0, tuesday=1 etc
+
+    # list of all the hours in the day
+    start_of_the_day = current_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
 
     # trying to arrange the dates with the current as the first coloumn
-    custom_weekday_list = []
+    weekday_no_included = []
     for i in range(7):
-        weekday_to_add = current_weekday_int + i
-        if weekday_to_add > 6:
-            weekday_to_add = weekday_to_add - 7
-        custom_weekday_list.append(weekday_to_add)
+        weekday_no_added = int(current_datetime.weekday()) + i
+        if weekday_no_added > 6:
+            weekday_no_added -= 7
+        weekday_no_included.append(weekday_no_added)
 
-    # changes that list into text form
-    days_of_the_week = []
-    for i in custom_weekday_list:
-        days_of_the_week.append(calendar.day_name[i])
+    # changes that list of days included into text form
+    weekday_str_included = []
+    for i in weekday_no_included:
+        weekday_str_included.append(calendar.day_name[i])
 
     # make a list of the next 6 day's in day form
     first_weekday_of_month, last_day_of_month = calendar.monthrange(current_datetime.year, current_datetime.month)
-    custom_day_list = []
-    months_included_draft = [current_datetime.month]
+    days_included = []
+    temp_months_included = [current_datetime.month]
+    # increases the day by 1 to get the next 7 days
     for i in range(7):
         day_to_add = current_datetime.day + i
+        # checks if the day would be of the next months
         if day_to_add > last_day_of_month:
             day_to_add = day_to_add - last_day_of_month
             # add the month that is affected while updating the month to the next year if month is 13
             if (current_datetime.month + 1) > 12:
-                months_included_draft.append(current_datetime.month - 12)
+                temp_months_included.append(current_datetime.month - 12)
             else:
-                months_included_draft.append(current_datetime.month+1)
-        custom_day_list.append(day_to_add)
-    months_included = list(set(months_included_draft))
+                temp_months_included.append(current_datetime.month+1)
+        days_included.append(day_to_add)
+    months_included = list(set(temp_months_included))
 
-    # change lists in string characters
-    day_range = '('
-    for i in range(len(custom_day_list)):
-        if i == (len(custom_day_list)-1):
-            day_range += str(custom_day_list[i]) + ')'
-        else:
-            day_range += str(custom_day_list[i]) + ', '
-
-    month_range = '('
-    for i in range(len(months_included)):
-        if i == (len(months_included)-1):
-            month_range += str(months_included[i]) + ')'
-        else:
-            month_range += str(months_included[i]) + ', '
-
+    # makes a list of the years that are affected by the calendars
+    years_included = [current_datetime.year]
     if months_included[-1] < months_included[0]:
-        year_range = "(" + str(current_datetime.year) + ', ' + str(current_datetime.year + 1) + ")"
-    else:
-        year_range = "(" + str(current_datetime.year) + ")"
+        years_included.append(current_datetime.year+1)
+
+    # creates a string from the list of days/month/years affected by calendar
+    day_range_query = convert_list_to_query_string(days_included)
+    month_range_query = convert_list_to_query_string(months_included)
+    year_range_query = convert_list_to_query_string(years_included)
 
     # query request
-    query = "SELECT * FROM meetings WHERE day IN " + day_range + " AND year IN " + year_range + " AND month IN " + month_range
+    query = "SELECT * FROM meetings WHERE day IN " + day_range_query + " AND year IN " + year_range_query + " AND month IN " + month_range_query
     meetings_list = create_table(DATABASE, query)
 
-    print(meetings_list)
     # make a 2D list that simulates the calendar
-    timetable = []
-    for row in range(48):
-        timetable.append(1)
+    timetable = []  # will be the list that will have
+    # note that the timetable[0] will be a list of the time for a single day
+    for day in range(7):  # 7 days so 7 values/rows
+        day_list = []
+        for period in range(48):
+            day_list.append(0)
+        timetable.append(day_list)
 
-    return render_template('calendar.html', days_of_the_week=days_of_the_week)
+    for x in range(len(meetings_list)):
+        for i in days_included:  # for every single meeting check if the day matches the next days
+            if meetings_list[x][1] == i:  # runs if the day of the meeting needs to be displayed
+                # edit timetable for that day
+                timetable[]
+
+
+    return render_template('calendar.html', weekdays=weekday_str_included, days=days_included)
 
 
 @app.route('/login')
