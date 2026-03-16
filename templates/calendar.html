@@ -22,7 +22,7 @@
                     {{ hour }}:{{ "%02d"|format(minute) }}
                 </td>
                 {% for day in range(7) %}
-                    {% if timetable[day][block] =1=  %}
+                    {% if timetable[day][block] == 1 %}
                         <td class="used_table_block"></td>
                     {% else %}
                         <td></td>

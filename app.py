@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect
 import sqlite3
 from sqlite3 import Error
 
@@ -153,13 +153,32 @@ def render_calendar_page(week_no):
     return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included)
 
 
-@app.route('/login')
+@app.route('/login', methods=["GET", "POST"])
 def render_login_page():
     return render_template('login.html')
 
 
-@app.route('/signup')
+@app.route('/signup', methods=["GET", "POST"])
 def render_signup_page():
+    if request.method == "POST":
+        user_first_name = request.form.get("user_first_name")
+        user_last_name = request.form.get("user_last_name")
+        user_email = request.form.get("user_email")
+        user_password = request.form.get("user_password")
+        user_password2 = request.form.get("user_password2")
+
+    if user_password != user_password2:
+        return redirect("\signup?error=passwords+do+not+match")
+    if len(user_password) < 8:
+        return redirect("\signup?error=passwords+do+not+exceed+8+characters")
+
+    con = create_db_connection(DATABASE)
+    query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
+    cur = con.cursor()
+    cur.execute(query, (user_first_name, user_last_name, user_email, user_password))
+    con.commit()
+    con.close()
+
     return render_template('signup.html')
 
 
