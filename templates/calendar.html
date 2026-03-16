@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 
+{% block extra_heading %}
+{% endblock %}
+
 {% block main %}
     <h1>Tutors</h1>
     <div class="table-wrapper-vertical">
@@ -15,6 +18,7 @@
             </tr>
 
             {% for block in range(48) %}
+
             <tr>
                 <td>
                     {% set hour = block // 2 %}

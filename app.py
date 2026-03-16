@@ -65,7 +65,7 @@ def convert_list_to_query_string(target_list):
     """
     output_list = '('
     for i in range(len(target_list)):
-        # checks if its the last value in the list in oder to close string with ')'
+        # checks if it's the last value in the list in oder to close string with ')'
         if i == (len(target_list) - 1):
             output_list += str(target_list[i]) + ')'
         else:
@@ -93,10 +93,7 @@ def render_calendar_page(week_no):
     # note .day returns the day .month returns the month
     current_datetime = datetime.now()  # gets the full year-day-month hour-min-sec in datetime format
 
-    # list of all the hours in the day
-    start_of_the_day = current_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
-
-    # trying to arrange the dates with the current as the first coloumn
+    # trying to arrange the dates with the current as the first column
     weekday_no_included = []
     for i in range(7):
         weekday_no_added = int(current_datetime.weekday()) + i
@@ -163,6 +160,21 @@ def render_calendar_page(week_no):
                 timetable[day_index][block] = 1
 
     return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included, logged_in=is_logged_in())
+
+
+@app.route('/booking')
+def render_booking_page():
+    if not is_logged_in():
+        return redirect("/?error=user+is+not+logged+in")
+
+    query = "SELECT subject_name FROM subjects"
+    results = create_table(DATABASE, query)
+    subjects = []
+    for subject in results:
+        for i in subject:
+            subjects.append(i)
+    print(subjects)
+    return render_template("booking.html", subjects=subjects, logged_in=is_logged_in())
 
 
 @app.route('/login', methods=["GET", "POST"])
