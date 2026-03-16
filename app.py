@@ -1,14 +1,26 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
 import sqlite3
 from sqlite3 import Error
 
 import calendar
 from datetime import datetime
 
+from flask_bcrypt import Bcrypt
+
 
 app = Flask(__name__)
+bcrypt = Bcrypt(app)
+app.secret_key = "lordofthemysteries"
 
 DATABASE = 'MainCalendar'
+
+
+def is_logged_in():
+    if session.get("user_id") is None:
+        print("Not Logged In")
+        return False
+    else:
+        return True
 
 
 def create_db_connection(db_file):
@@ -63,7 +75,7 @@ def convert_list_to_query_string(target_list):
 
 @app.route('/')
 def render_home_page():
-    return render_template('home.html')
+    return render_template('home.html', logged_in=is_logged_in())
 
 
 @app.route('/calendar/<week_no>')
@@ -150,36 +162,79 @@ def render_calendar_page(week_no):
             for block in range(start_block, end_block):
                 timetable[day_index][block] = 1
 
-    return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included)
+    return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included, logged_in=is_logged_in())
 
 
 @app.route('/login', methods=["GET", "POST"])
 def render_login_page():
-    return render_template('login.html')
+    if request.method == "POST":
+        email_entered = request.form.get("user_email")
+        password_entered = request.form.get("user_password")
+
+        query = "SELECT * FROM users WHERE email=?"
+        user_info = create_table(DATABASE, query, (email_entered,))
+
+        # check there are matching account in the database
+        try:
+            user_id, user_first_name, user_last_name, user_email, user_password = user_info[0]
+        except IndexError:
+            return redirect("/login?error=invalid+email+or+password")
+
+        # check if password entered match the one in the users account
+        if not bcrypt.check_password_hash(user_password, password_entered):
+            return redirect("/login?error=invalid+email+or+password")
+
+        session["user_id"] = user_id
+        session["first_name"] = user_first_name
+        session["last_name"] = user_last_name
+        session["email"] = user_email
+        return redirect("/")
+    return render_template('login.html', logged_in=is_logged_in())
 
 
 @app.route('/signup', methods=["GET", "POST"])
 def render_signup_page():
     if request.method == "POST":
+        # get all the data posted to the server from user
         user_first_name = request.form.get("user_first_name")
         user_last_name = request.form.get("user_last_name")
         user_email = request.form.get("user_email")
         user_password = request.form.get("user_password")
         user_password2 = request.form.get("user_password2")
 
-    if user_password != user_password2:
-        return redirect("\signup?error=passwords+do+not+match")
-    if len(user_password) < 8:
-        return redirect("\signup?error=passwords+do+not+exceed+8+characters")
+        # check if passwords match requirements
+        if user_password != user_password2:
+            return redirect("/signup?error=passwords+do+not+match")
+        if len(user_password) < 8:
+            return redirect("/signup?error=passwords+do+not+exceed+8+characters")
 
-    con = create_db_connection(DATABASE)
-    query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
-    cur = con.cursor()
-    cur.execute(query, (user_first_name, user_last_name, user_email, user_password))
-    con.commit()
-    con.close()
+        # check if account already exists
+        query_check = "SELECT email FROM users WHERE email=?"
+        matching_users = create_table(DATABASE, query_check, (user_email,))
+        if matching_users:
+            return redirect("/signup?error=account+already+exits")
 
-    return render_template('signup.html')
+        # hash and encrypt password
+        hashed_password = bcrypt.generate_password_hash(user_password)
+
+        # insert user details to the database
+        query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
+        con = create_db_connection(DATABASE)
+        cur = con.cursor()
+        cur.execute(query, (user_first_name, user_last_name, user_email, hashed_password))
+        con.commit()
+        con.close()
+
+        return redirect("/login")
+    return render_template('signup.html', logged_in=is_logged_in())
+
+
+@app.route("/logout")
+def logout():
+    print(session)
+    session.clear()
+    print(session)
+    return redirect("/?message=see+you+next+time")
 
 
 if __name__ == '__main__':
