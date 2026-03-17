@@ -37,7 +37,7 @@ def create_db_connection(db_file):
     return None
 
 
-def create_table(db_file, query, field_parameters):
+def create_table(db_file, query, field_parameters=()):
     """
     creates the table or the results from a specified database with the query(command)
     :param field_parameters:
@@ -78,8 +78,8 @@ def render_home_page():
     return render_template('home.html', logged_in=is_logged_in())
 
 
-@app.route('/calendar/<week_no>')
-def render_calendar_page(week_no):
+@app.route('/calendar')
+def render_calendar_page():
     """
 
     :param week_no:
