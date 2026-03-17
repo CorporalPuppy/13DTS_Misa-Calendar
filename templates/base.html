@@ -17,6 +17,14 @@
             <div class="navbar-links">
                 <a href="/calendar">Calendar</a>
                 <a href="/booking">Book a Tutor</a>
+                {% if session.get('user_type') != None %}
+                    {% if session.get('user_type') == 1 %}
+                        <a>See Your Classes</a>
+                    {% elif session.get('user_type') == 2 %}
+                        <a>See Your Meetings Pending</a>
+                    {% endif %}
+                {% endif %}
+
                 {% if logged_in == True %}
                     <a href="/logout">Logout</a>
                 {% else %}

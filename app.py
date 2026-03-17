@@ -213,6 +213,7 @@ def render_signup_page():
         user_email = request.form.get("user_email")
         user_password = request.form.get("user_password")
         user_password2 = request.form.get("user_password2")
+        user_type = int(request.form.get("user_type"))
 
         # check if passwords match requirements
         if user_password != user_password2:
@@ -230,10 +231,10 @@ def render_signup_page():
         hashed_password = bcrypt.generate_password_hash(user_password)
 
         # insert user details to the database
-        query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
+        query = "INSERT INTO users (first_name, last_name, email, password, user_type) VALUES (?, ?, ?, ?, ?)"
         con = create_db_connection(DATABASE)
         cur = con.cursor()
-        cur.execute(query, (user_first_name, user_last_name, user_email, hashed_password))
+        cur.execute(query, (user_first_name, user_last_name, user_email, hashed_password, user_type))
         con.commit()
         con.close()
 
