@@ -162,8 +162,25 @@ def render_calendar_page(week_no):
     return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included, logged_in=is_logged_in())
 
 
-@app.route('/booking')
+@app.route('/booking', methods=["GET", "POST"])
 def render_booking_page():
+    if request.method == "POST":
+        subject_entered = request.form.get("subjects")
+        date_entered = request.form.get("date")
+        start_time_entered = request.form.get("start_time")
+        end_time_entered = request.form.get("end_time")
+
+        # convert data collected
+        date_formatting = "%Y-%m-%d"
+        time_formatting = "%H:%M"
+        date_entered = datetime.strptime(date_entered, date_formatting)
+        start_time_entered = datetime.strptime(start_time_entered, time_formatting)
+        end_time_entered = datetime.strptime(end_time_entered, time_formatting)
+
+        print(date_entered)
+        query = "SELECT * FROM meetings WHERE fk_subject_id=? AND user_type=?"
+        return redirect("/")
+
     if not is_logged_in():
         return redirect("/?error=user+is+not+logged+in")
 
@@ -173,7 +190,6 @@ def render_booking_page():
     for subject in results:
         for i in subject:
             subjects.append(i)
-    print(subjects)
     return render_template("booking.html", subjects=subjects, logged_in=is_logged_in())
 
 
@@ -188,7 +204,7 @@ def render_login_page():
 
         # check there are matching account in the database
         try:
-            user_id, user_first_name, user_last_name, user_email, user_password = user_info[0]
+            user_id, user_first_name, user_last_name, user_email, user_password, user_type = user_info[0]
         except IndexError:
             return redirect("/login?error=invalid+email+or+password")
 
@@ -200,6 +216,7 @@ def render_login_page():
         session["first_name"] = user_first_name
         session["last_name"] = user_last_name
         session["email"] = user_email
+        session["user_type"] = user_type
         return redirect("/")
     return render_template('login.html', logged_in=is_logged_in())
 
@@ -243,9 +260,7 @@ def render_signup_page():
 
 @app.route("/logout")
 def logout():
-    print(session)
     session.clear()
-    print(session)
     return redirect("/?message=see+you+next+time")
 
 
