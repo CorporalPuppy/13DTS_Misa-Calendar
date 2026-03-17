@@ -9,16 +9,15 @@
         <table>
             <tr>
                 <th></th>
-                {% for i in range(weekdays|length) %}
+                {% for date in datetimes %}
                     <th>
-                        <p>{{ weekdays[i] }}</p>
-                        <h3>{{ days[i] }}</h3>
+                        <p>{{ date.strftime('%A') }}</p>
+                        <h3>{{ date.strftime('%d') }}</h3>
                     </th>
                 {% endfor %}
             </tr>
 
             {% for block in range(48) %}
-
             <tr>
                 <td>
                     {% set hour = block // 2 %}

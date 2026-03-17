@@ -3,7 +3,7 @@ import sqlite3
 from sqlite3 import Error
 
 import calendar
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask_bcrypt import Bcrypt
 
@@ -37,7 +37,7 @@ def create_db_connection(db_file):
     return None
 
 
-def create_table(db_file, query, field_parameters=()):
+def create_table(db_file, query, field_parameters):
     """
     creates the table or the results from a specified database with the query(command)
     :param field_parameters:
@@ -89,54 +89,37 @@ def render_calendar_page(week_no):
     """
     Variable Formatting Notes:
     day_range_query/month_range_query/year_range_query = a string version of days_included/months_included/year_included
+    %Y is year 2026
+    %m is month as 03
+    %B/b as text month Januaray/Jan
+    %d as day 07
+    
+    %H/h as hour in 24hour and 12hour 13/01
+    %p as AM/PM
+    %M as minute 45
+    %S as seconds 05
+    
+    %A as weekday Monday
     """
     # note .day returns the day .month returns the month
     current_datetime = datetime.now()  # gets the full year-day-month hour-min-sec in datetime format
-
-    # trying to arrange the dates with the current as the first column
-    weekday_no_included = []
+    next_7days_datetime = []
     for i in range(7):
-        weekday_no_added = int(current_datetime.weekday()) + i
-        if weekday_no_added > 6:
-            weekday_no_added -= 7
-        weekday_no_included.append(weekday_no_added)
+        next_7days_datetime.append(current_datetime + timedelta(days=i))
 
-    # changes that list of days included into text form
-    weekday_str_included = []
-    for i in weekday_no_included:
-        weekday_str_included.append(calendar.day_name[i])
+    # convert datetimes into str
+    next_day_datetime_str = []
+    for date in next_7days_datetime:
+        next_day_datetime_str.append(date.strftime("%Y-%m-%d"))  # this is 2026-03-18 format which is STANDARD
 
-    # make a list of the next 6 day's in day form
-    first_weekday_of_month, last_day_of_month = calendar.monthrange(current_datetime.year, current_datetime.month)
-    days_included = []
-    temp_months_included = [current_datetime.month]
-    # increases the day by 1 to get the next 7 days
-    for i in range(7):
-        day_to_add = current_datetime.day + i
-        # checks if the day would be of the next months
-        if day_to_add > last_day_of_month:
-            day_to_add = day_to_add - last_day_of_month
-            # add the month that is affected while updating the month to the next year if month is 13
-            if (current_datetime.month + 1) > 12:
-                temp_months_included.append(current_datetime.month - 12)
-            else:
-                temp_months_included.append(current_datetime.month+1)
-        days_included.append(day_to_add)
-    months_included = list(set(temp_months_included))
+    # gets the weekday name from the datetime list
+    weekdays_str_included = []
+    for date in next_7days_datetime:
+        weekdays_str_included.append(date.strftime("%A"))
 
-    # makes a list of the years that are affected by the calendars
-    years_included = [current_datetime.year]
-    if months_included[-1] < months_included[0]:
-        years_included.append(current_datetime.year+1)
-
-    # creates a string from the list of days/month/years affected by calendar
-    day_range_query = convert_list_to_query_string(days_included)
-    month_range_query = convert_list_to_query_string(months_included)
-    year_range_query = convert_list_to_query_string(years_included)
-
-    # query request
-    query = "SELECT * FROM meetings WHERE day IN " + day_range_query + " AND year IN " + year_range_query + " AND month IN " + month_range_query
-    meetings_list = create_table(DATABASE, query)
+    date_query = ", ".join("?" for _ in next_day_datetime_str)
+    query = f"""SELECT * FROM meetings WHERE meeting_date IN ({date_query})"""
+    meetings_list = create_table(DATABASE, query, next_day_datetime_str)
 
     # initialize an empty 2d list with 7 days and 48 values inside each
     timetable = []  # will be the list that will have
@@ -148,18 +131,18 @@ def render_calendar_page(week_no):
         timetable.append(day_list)
 
     for meeting in meetings_list:
-        meeting_id, day, month, year, sh, sm, eh, em, student_id, teacher_id = meeting
-        # check if the meeting falls in the next 7 days
-        if day in days_included:
-            day_index = days_included.index(day)
-            start_block = sh * 2 + (sm // 30)
-            end_block = eh * 2 + (em // 30)
+        *_, meeting_date, start_time, end_time = meeting
+        start_time = datetime.strptime(start_time, "%H:%M")
+        end_time = datetime.strptime(end_time, "%H:%M")
+        day_index = next_day_datetime_str.index(meeting_date)
+        start_block = start_time.hour * 2 + (start_time.minute // 30)
+        end_block = end_time.hour * 2 + (start_time.minute // 30)
 
-            # update timetable to 1's
-            for block in range(start_block, end_block):
-                timetable[day_index][block] = 1
+        # update timetable to 1's
+        for block in range(start_block, end_block):
+            timetable[day_index][block] = 1
 
-    return render_template('calendar.html', timetable=timetable, weekdays=weekday_str_included, days=days_included, logged_in=is_logged_in())
+    return render_template('calendar.html', timetable=timetable, datetimes=next_7days_datetime, logged_in=is_logged_in())
 
 
 @app.route('/booking', methods=["GET", "POST"])
