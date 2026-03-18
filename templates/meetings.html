@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <div class="products">
+        {% for meeting in meetings %}
+            <div class="product-box">
+                <h3 class="product-box-heading">{{ meeting[3] }} Tutoring</h3>
+                <p><strong>Tutor: </strong>{{ meeting[6] }} {{ meeting[7] }}</p>
+                <p><strong>Student: </strong>{{ meeting[4] }} {{ meeting[5] }}</p>
+                <p><strong>From</strong> {{ meeting[1] }} <strong>To</strong> {{ meeting[2] }}</p>
+                <p><strong>In</strong> {{ meeting[0] }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

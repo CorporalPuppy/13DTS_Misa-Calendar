@@ -63,6 +63,33 @@ def render_home_page():
     return render_template('home.html', logged_in=is_logged_in())
 
 
+@app.route("/meetings")
+def render_all_meetings():
+    query = """
+    SELECT 
+        meeting_date,
+        start_time,
+        end_time,
+        subject_name,
+        student.first_name,
+        student.last_name,
+        teacher.first_name,
+        teacher.last_name
+
+    FROM
+        meetings 
+        INNER JOIN subjects 
+            ON meetings.fk_subject_id=subjects.subject_id 
+        INNER JOIN users AS student
+            ON student.user_id=meetings.student_id
+        INNER JOIN users AS teacher
+            ON teacher.user_id=meetings.teacher_id
+    """
+    results = create_table(DATABASE, query)
+    print(results)
+    return render_template("meetings.html", meetings=results)
+
+
 @app.route('/calendar')
 def render_calendar_page():
     """

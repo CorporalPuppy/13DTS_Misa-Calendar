@@ -2,7 +2,12 @@
 
 {% block main %}
     {% if logged_in %}
-         <p>Welcome {{ session['first_name'] }}</p>
+        {% if session['user_type'] == 1 %}
+            <p>Welcome Student {{ session['first_name'] }} {{ session['last_name'] }}</p>
+        {% else %}
+            <p>Welcome Tutor {{ session['first_name'] }} {{ session['last_name'] }}</p>
+        {% endif %}
+
     {% else %}
         <p>Welcome to Tutor Calendars</p>
     {% endif %}
