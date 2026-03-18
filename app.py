@@ -20,6 +20,7 @@ def is_logged_in():
         print("Not Logged In")
         return False
     else:
+        print("logged in")
         return True
 
 
@@ -55,22 +56,6 @@ def create_table(db_file, query, field_parameters=()):
     results = cur. fetchall()
     con.close()
     return results
-
-
-def convert_list_to_query_string(target_list):
-    """
-    This function converts the passed list into a string with the format '(value, value)'
-    :param target_list: the target lists to convert into a string
-    :return: returns a string
-    """
-    output_list = '('
-    for i in range(len(target_list)):
-        # checks if it's the last value in the list in oder to close string with ')'
-        if i == (len(target_list) - 1):
-            output_list += str(target_list[i]) + ')'
-        else:
-            output_list += str(target_list[i]) + ', '
-    return output_list
 
 
 @app.route('/')
@@ -145,27 +130,44 @@ def render_calendar_page():
     return render_template('calendar.html', timetable=timetable, datetimes=next_7days_datetime, logged_in=is_logged_in())
 
 
-@app.route('/booking', methods=["GET", "POST"])
-def render_booking_page():
+@app.route('/booking/<subject_id>', methods=["GET", "POST"])
+def render_booking_page(subject_id):
+    if not is_logged_in():
+        return redirect("/?error=user+is+not+logged+in")
+
     if request.method == "POST":
-        subject_entered = request.form.get("subjects")
+        subject_entered = int(subject_id)
+        tutor_id_entered = int(request.form.get('tutor_id'))
         date_entered = request.form.get("date")
         start_time_entered = request.form.get("start_time")
-        end_time_entered = request.form.get("end_time")
+        duration_entered = request.form.get("duration")
 
-        # convert data collected
+        # convert str into datetime objects
         date_formatting = "%Y-%m-%d"
         time_formatting = "%H:%M"
         date_entered = datetime.strptime(date_entered, date_formatting)
-        start_time_entered = datetime.strptime(start_time_entered, time_formatting)
-        end_time_entered = datetime.strptime(end_time_entered, time_formatting)
+        start_time = datetime.strptime(start_time_entered, time_formatting)
+        end_time = start_time + timedelta(minutes=int(duration_entered))
 
-        print(date_entered)
-        query = "SELECT * FROM meetings WHERE fk_subject_id=? AND user_type=?"
+        # convert datetime objects into str
+        date_entered = date_entered.strftime(date_formatting)
+        start_time = start_time.strftime(time_formatting)
+        end_time = end_time.strftime(time_formatting)
+
+        # insert user details to the database
+        query = "INSERT INTO meetings (student_id, teacher_id, fk_subject_id, meeting_date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)"
+        con = create_db_connection(DATABASE)
+        cur = con.cursor()
+        cur.execute(query, (session.get("user_id"), tutor_id_entered, subject_entered, date_entered, start_time, end_time))
+        con.commit()
+        con.close()
+
         return redirect("/")
 
-    if not is_logged_in():
-        return redirect("/?error=user+is+not+logged+in")
+    if int(subject_id) > 0:
+        get_tutors_query = "SELECT user_id, first_name, last_name FROM users WHERE user_type=?"
+        tutors = create_table(DATABASE, get_tutors_query, (2,))
+        return render_template('subject_booking.html', logged_in=is_logged_in(), tutors=tutors)
 
     query = "SELECT subject_name FROM subjects"
     results = create_table(DATABASE, query)

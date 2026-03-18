@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block main %}
+    <form class="myform" method="post">
+        <div class="form-group">
+            <div class="form-label">Pick a Teacher:</div>
+            <div class="form-element">
+                <select name="tutor_id">
+                    {% for tutor in tutors %}
+                        <option value="{{ tutor[0] }}">{{ tutor[1] }} {{ tutor[2] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label">Date:</div>
+            <div class="form-element">
+                <input type="date" name="date" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label">Start Time:</div>
+            <div class="form-element">
+                <input type="time" name="start_time" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label">End Time:</div>
+            <div class="form-element">
+                <select name="duration" required>
+                    <option value="30">30 minutes</option>
+                    <option value="60">60 minutes</option>
+                    <option value="90">90 minutes</option>
+                    <option value="120">120 minutes</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label"></div>
+            <div class="form-element"><input type="submit" value="Book"></div>
+        </div>
+
+    </form>
+{% endblock %}

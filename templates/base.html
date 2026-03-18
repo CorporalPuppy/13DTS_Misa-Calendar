@@ -16,16 +16,16 @@
             <div class="navbar-brand"><a href="/">Tutor Calendar</a></div>
             <div class="navbar-links">
                 <a href="/calendar">Calendar</a>
-                <a href="/booking">Book a Tutor</a>
+                <a href="/booking/0">Schedule a Tutor</a>
                 {% if session.get('user_type') != None %}
                     {% if session.get('user_type') == 1 %}
-                        <a>See Your Classes</a>
+                        <a href="">See Your Classes</a>
                     {% elif session.get('user_type') == 2 %}
-                        <a>See Your Meetings Pending</a>
+                        <a>See Your Students</a>
                     {% endif %}
                 {% endif %}
 
-                {% if logged_in == True %}
+                {% if logged_in %}
                     <a href="/logout">Logout</a>
                 {% else %}
                     <a href="/login">Login</a>
