@@ -15,6 +15,14 @@ app.secret_key = "lordofthemysteries"
 DATABASE = 'MainCalendar'
 
 
+@app.route("/log_to_console", methods=["GET", "POST"])
+def log_to_console():
+    data = request.get_json()
+    if data and 'log' in data:
+        print(f"JS Console: {data['log']}")  # This prints to terminal
+    return '', 204  # Return empty response
+
+
 def is_logged_in():
     if session.get("user_id") is None:
         print("Not Logged In")
@@ -63,8 +71,16 @@ def render_home_page():
     return render_template('home.html', logged_in=is_logged_in())
 
 
-@app.route("/meetings")
+@app.route("/meetings", methods=["GET", "POST"])
 def render_all_meetings():
+    if request.method == "POST":
+        order_method = request.form.get("order")  # returns strings 'date' or 'subject'
+        order_type = request.form.get("order_type")  # returns strings 'ascending' or 'descending'
+
+        print(order_method)
+        print(order_type)
+        return render_template("meetings.html")
+
     query = """
     SELECT 
         meeting_date,
@@ -85,9 +101,12 @@ def render_all_meetings():
         INNER JOIN users AS teacher
             ON teacher.user_id=meetings.teacher_id
     """
+
+    subjects_query = "SELECT subject_id, subject_name FROM subjects"
+    subjects = create_table(DATABASE, subjects_query)
+    print(subjects)
     results = create_table(DATABASE, query)
-    print(results)
-    return render_template("meetings.html", meetings=results)
+    return render_template("meetings.html", meetings=results, subjects=subjects)
 
 
 @app.route('/calendar')
