@@ -17,11 +17,12 @@
             <div class="navbar-links">
                 <a href="/calendar">Calendar</a>
                 <a href="/booking/0">Schedule a Tutor</a>
+
                 {% if session.get('user_type') != None %}
                     {% if session.get('user_type') == 1 %}
-                        <a href="">See Your Classes</a>
+                        <a href="/meetings_viewer/student">Your Classes</a>
                     {% elif session.get('user_type') == 2 %}
-                        <a>See Your Students</a>
+                        <a href="/meetings_viewer/tutor">Your Classes</a>
                     {% endif %}
                 {% endif %}
 

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    {% if session.get('user_type') == 1 %}
+        <h1>Welcome Student {{ session['first_name'] }} {{ session['last_name'] }}</h1>
+    {% else %}
+        <h1>Welcome Tutor {{ session['first_name'] }} {{ session['last_name'] }}</h1>
+    {% endif %}
+
+    <div class="products">
+        {% if user_str == 'student' %}
+            {% for meeting in meetings %}
+                <div class="product-box">
+                    <h3 class="product-box-heading">{{ meeting[3] }} with Tutor {{ meeting[6] }} {{ meeting[7] }}</h3>
+                    <p class="product-box-info">Date: {{ meeting[0] }}</p>
+                    <p class="product-box-info">From {{ meeting[1] }} to {{ meeting[2] }}</p>
+                </div>
+            {% endfor %}
+        {% elif user_str == 'tutor' %}
+            {% for meeting in meetings %}
+                <div class="product-box">
+                    <h3 class="product-box-heading">{{ meeting[3] }} with Student {{ meeting[4] }} {{ meeting[5] }}</h3>
+                    <p class="product-box-info">Date: {{ meeting[0] }}</p>
+                    <p class="product-box-info">From {{ meeting[1] }} to {{ meeting[2] }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+        {% endif %}
+
+
+    </div>
+{% endblock %}

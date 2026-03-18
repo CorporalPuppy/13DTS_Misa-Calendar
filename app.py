@@ -178,6 +178,37 @@ def render_booking_page(subject_id):
     return render_template("booking.html", subjects=subjects, logged_in=is_logged_in())
 
 
+@app.route('/meetings_viewer/<user_str>')
+def render_meetings_viewer(user_str):
+    query = f"""
+    SELECT 
+        meeting_date,
+        start_time,
+        end_time,
+        subject_name,
+        student.first_name,
+        student.last_name,
+        teacher.first_name,
+        teacher.last_name
+        
+    FROM
+        meetings 
+        INNER JOIN subjects 
+            ON meetings.fk_subject_id=subjects.subject_id 
+        INNER JOIN users AS student
+            ON student.user_id=meetings.student_id
+        INNER JOIN users AS teacher
+            ON teacher.user_id=meetings.teacher_id
+            
+    WHERE student_id=? OR teacher_id=?
+    """
+
+    # this adds an additional coloumn in the tuple that is the name
+    results = create_table(DATABASE, query, (session.get('user_id'), session.get('user_id')))
+    print(results)
+    return render_template("meetings_viewer.html", logged_in=is_logged_in(), meetings=results, user_str=user_str)
+
+
 @app.route('/login', methods=["GET", "POST"])
 def render_login_page():
     if request.method == "POST":
