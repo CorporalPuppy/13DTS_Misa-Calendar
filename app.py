@@ -104,7 +104,6 @@ def render_all_meetings():
 
     subjects_query = "SELECT subject_id, subject_name FROM subjects"
     subjects = create_table(DATABASE, subjects_query)
-    print(subjects)
     results = create_table(DATABASE, query)
     return render_template("meetings.html", meetings=results, subjects=subjects)
 

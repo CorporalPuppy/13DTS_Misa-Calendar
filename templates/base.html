@@ -14,7 +14,15 @@
 <body>
     <nav>
         <div class="container">
-            <div class="navbar-brand"><a href="/">Tutor Calendar</a></div>
+            <div class="navbar-brand">
+                {% if session.get('user_type') == 1 %}
+                    <a href="/">Tutor Calendar (Student View)</a>
+                {% elif session.get('user_type') == 2 %}
+                    <a href="/">Tutor Calendar (Tutor View)</a>
+                {% else %}
+                    <a href="/">Tutor Calendar (Guest View)</a>
+                {% endif %}
+            </div>
             <div class="navbar-links">
                 <a href="/meetings">Ongoing Tutoring</a>
                 <a href="/calendar">Calendar</a>

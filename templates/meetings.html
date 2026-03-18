@@ -27,11 +27,26 @@
             <div class="form-group">
                 <div class="form-label">Filter By</div>
                 <div class="form-element">
-                    <select name="filter" onchange="showDiv(this, 'subject_filter_option')">
+                    <select name="filter" onchange="showDiv(this, this.value)">
                         <option value="" disabled selected>-- Select an option --</option>
-                        <option value="ascending">Subject</option>
-                        <option value="descending">Date</option>
+                        <option value="subject">Subject</option>
+                        <option value="date">Date</option>
                     </select>
+                </div>
+            </div>
+
+            <div id="date_filter_option" class="hidden_div">
+                <div class="form-group">
+                    <div class="form-label">Pick a date to Filter: </div>
+                    <div class="form-element">
+                        <select name="date_entered">
+                            {% for meeting in meetings %}
+                                <option value=""
+                            {% endfor %}
+                        </select>
+
+
+                    </div>
                 </div>
             </div>
 
@@ -52,6 +67,8 @@
                 <div class="form-label"></div>
                 <div class="form-element"><input type="submit" value="Update"></div>
             </div>
+
+            <button onclick="">
         </form>
     </div>
 

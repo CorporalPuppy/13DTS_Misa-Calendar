@@ -21,6 +21,7 @@ function showDiv(selectElement, target_div_id) {
         divs[i].style.display = 'none';
     }
 
+    target_div_id = target_div_id + "_filter_option"
     // Show the specific div that matches the selected value
     if (selectedValue !== "none") {
         var targetDiv = document.getElementById(target_div_id);
@@ -28,4 +29,8 @@ function showDiv(selectElement, target_div_id) {
             targetDiv.style.display = 'block'; // Or 'inline-block', depending on layout needs
         }
     }
+}
+
+function clearForm(form) {
+    form.reset()
 }
