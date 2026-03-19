@@ -2,7 +2,6 @@ from flask import Flask, render_template, request, redirect, session
 import sqlite3
 from sqlite3 import Error
 
-import calendar
 from datetime import datetime, timedelta
 
 from flask_bcrypt import Bcrypt
@@ -15,8 +14,14 @@ app.secret_key = "lordofthemysteries"
 DATABASE = 'MainCalendar'
 
 
+# FUNCTIONS
 @app.route("/log_to_console", methods=["GET", "POST"])
 def log_to_console():
+    """
+    prints the data that was sent through the main.js javascript
+    which allows debugging and the connection of the flask terminal with javascript
+    :return:
+    """
     data = request.get_json()
     if data and 'log' in data:
         print(f"JS Console: {data['log']}")  # This prints to terminal
@@ -24,7 +29,11 @@ def log_to_console():
 
 
 def is_logged_in():
-    if session.get("user_id") is None:
+    """
+    returns a boolean either True or False that checks whether the user is logged in or not
+    :return:
+    """
+    if session.get("user_id") is None:  # checks if there is a user_id key in the session dict
         print("Not Logged In")
         return False
     else:
@@ -49,18 +58,20 @@ def create_db_connection(db_file):
 def create_table(db_file, query, field_parameters=()):
     """
     creates the table or the results from a specified database with the query(command)
-    :param field_parameters:
+    :param field_parameters: contains either a tuple or list but defaults to an empty tuple
     :param db_file: a string that contains the database location
     :param query: a sqlite3 command that we will execute that contains the needs
-    :return:
+    :return: returns as 2d list with the records from the database
     """
     con = create_db_connection(db_file)
     cur = con.cursor()
 
+    # this enables passing field parameters to the cursor execute
     if field_parameters:
         cur.execute(query, field_parameters)
     else:
         cur.execute(query)
+
     results = cur. fetchall()
     con.close()
     return results
@@ -68,11 +79,20 @@ def create_table(db_file, query, field_parameters=()):
 
 @app.route('/')
 def render_home_page():
+    """
+    Renders the home page of the website
+    :return: returns a rendered template to the port service
+    """
     return render_template('home.html', logged_in=is_logged_in())
 
 
 @app.route("/meetings", methods=["GET", "POST"])
 def render_all_meetings():
+    """
+    renders all the meetings/classes from the meetings database
+    :return: returns a rendered template
+    """
+    # checks if website sent a post request meaning a filter has been set
     if request.method == "POST":
         order_method = request.form.get("order")  # returns strings 'date' or 'subject'
         order_type = request.form.get("order_type")  # returns strings 'ascending' or 'descending'
@@ -81,6 +101,7 @@ def render_all_meetings():
         print(order_type)
         return render_template("meetings.html")
 
+    # this is a query that gets the relevant coloumns from multiple tables (relational tables)
     query = """
     SELECT 
         meeting_date,
@@ -102,7 +123,8 @@ def render_all_meetings():
             ON teacher.user_id=meetings.teacher_id
     """
 
-    subjects_query = "SELECT subject_id, subject_name FROM subjects"
+    subjects_query = "SELECT subject_id, subject_name FROM subjects"  # a query to get all the subjects
+    # connection and cursor execution of queries
     subjects = create_table(DATABASE, subjects_query)
     results = create_table(DATABASE, query)
     return render_template("meetings.html", meetings=results, subjects=subjects)
@@ -111,9 +133,8 @@ def render_all_meetings():
 @app.route('/calendar')
 def render_calendar_page():
     """
-
-    :param week_no:
-    :return:
+    renders a page that mimics a calendar for the next 7 days including today and the classes that are occuring.
+    :return: returns a rendered template of the calendar.html
     """
 
     """
@@ -131,25 +152,24 @@ def render_calendar_page():
     
     %A as weekday Monday
     """
-    # note .day returns the day .month returns the month
-    current_datetime = datetime.now()  # gets the full year-day-month hour-min-sec in datetime format
-    next_7days_datetime = []
+    current_datetime = datetime.now()  # gets the full year-day-month hour-min-sec as a datetime object
+    next_7days_datetime = []  # lists that contains the datetime of the next 7 days
     for i in range(7):
         next_7days_datetime.append(current_datetime + timedelta(days=i))
 
-    # convert datetimes into str
-    next_day_datetime_str = []
+    # convert datetime of the next 7 days into a str with the relevant variables in the object
+    next_day_datetime_str = []  # contains a string versio nof the year-month-day of the datetime
     for date in next_7days_datetime:
         next_day_datetime_str.append(date.strftime("%Y-%m-%d"))  # this is 2026-03-18 format which is STANDARD
 
-    # gets the weekday name from the datetime list
-    weekdays_str_included = []
+    # gets the weekday name from the datetime of the next 7 days
+    weekdays_str_included = []   # contains the weekday name of the next 7 days
     for date in next_7days_datetime:
         weekdays_str_included.append(date.strftime("%A"))
 
-    date_query = ", ".join("?" for _ in next_day_datetime_str)
+    date_query = ", ".join("?" for _ in next_day_datetime_str)  # joins the dates seperated by a comma
     query = f"""SELECT * FROM meetings WHERE meeting_date IN ({date_query})"""
-    meetings_list = create_table(DATABASE, query, next_day_datetime_str)
+    meetings_list = create_table(DATABASE, query, next_day_datetime_str)  # runs a query checking for classes that match
 
     # initialize an empty 2d list with 7 days and 48 values inside each
     timetable = []  # will be the list that will have
@@ -160,10 +180,13 @@ def render_calendar_page():
             day_list.append(0)
         timetable.append(day_list)
 
+    # updates the timetable 2d list with 1 as a used meeting
     for meeting in meetings_list:
-        *_, meeting_date, start_time, end_time = meeting
+        *_, meeting_date, start_time, end_time = meeting  # gets the last 3 from the meeting list
+        # converts a str datetime into an object alongside some defaults
         start_time = datetime.strptime(start_time, "%H:%M")
         end_time = datetime.strptime(end_time, "%H:%M")
+
         day_index = next_day_datetime_str.index(meeting_date)
         start_block = start_time.hour * 2 + (start_time.minute // 30)
         end_block = end_time.hour * 2 + (start_time.minute // 30)
@@ -177,10 +200,18 @@ def render_calendar_page():
 
 @app.route('/booking/<subject_id>', methods=["GET", "POST"])
 def render_booking_page(subject_id):
+    """
+    renders the page used to book a class or meeting
+    :param subject_id: contains the subject_id of the subject user is booking for
+    :return: returns either a confirmation back to the home page or errors
+    """
+    # redirects back to login page in order to login to proceed
     if not is_logged_in():
-        return redirect("/?error=user+is+not+logged+in")
+        return redirect("/login?error=user+is+not+logged+in")
 
+    # runs when user has succesfully posted his booking request
     if request.method == "POST":
+        # get the values from the input forms from the post request
         subject_entered = int(subject_id)
         tutor_id_entered = int(request.form.get('tutor_id'))
         date_entered = request.form.get("date")
@@ -200,31 +231,45 @@ def render_booking_page(subject_id):
         end_time = end_time.strftime(time_formatting)
 
         # insert user details to the database
-        query = "INSERT INTO meetings (student_id, teacher_id, fk_subject_id, meeting_date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)"
+        query = """
+        INSERT INTO meetings 
+            (student_id, teacher_id, fk_subject_id, meeting_date, start_time, end_time) 
+        VALUES 
+            (?, ?, ?, ?, ?, ?)"""
+
         con = create_db_connection(DATABASE)
         cur = con.cursor()
         cur.execute(query, (session.get("user_id"), tutor_id_entered, subject_entered, date_entered, start_time, end_time))
         con.commit()
         con.close()
 
-        return redirect("/")
+        return redirect("/")  # redirects for a succesful booking
 
+    # redirects user to pick a subject to book
     if int(subject_id) > 0:
         get_tutors_query = "SELECT user_id, first_name, last_name FROM users WHERE user_type=?"
         tutors = create_table(DATABASE, get_tutors_query, (2,))
         return render_template('subject_booking.html', logged_in=is_logged_in(), tutors=tutors)
 
+    # pass the subject names to the booking html
     query = "SELECT subject_name FROM subjects"
     results = create_table(DATABASE, query)
+
     subjects = []
     for subject in results:
-        for i in subject:
-            subjects.append(i)
+        subjects.append(subject[0])
+
     return render_template("booking.html", subjects=subjects, logged_in=is_logged_in())
 
 
 @app.route('/meetings_viewer/<user_str>')
 def render_meetings_viewer(user_str):
+    """
+    renders a page where user can see their meetings or classes book only towards or from the user
+    :param user_str: contains a string of either 'tutor' or 'student' which signifies the type
+    :return: returns a rendered template
+    """
+    #  gets relevant class details that is related to the user. either as a student or a teacher
     query = f"""
     SELECT 
         meeting_date,
@@ -250,16 +295,22 @@ def render_meetings_viewer(user_str):
 
     # this adds an additional coloumn in the tuple that is the name
     results = create_table(DATABASE, query, (session.get('user_id'), session.get('user_id')))
-    print(results)
+
     return render_template("meetings_viewer.html", logged_in=is_logged_in(), meetings=results, user_str=user_str)
 
 
 @app.route('/login', methods=["GET", "POST"])
 def render_login_page():
+    """
+    renders a page where users can log in to view/book classes for themselves
+    :return: returns a rendered login.html
+    """
     if request.method == "POST":
+        # gets the values from the forms from the post request
         email_entered = request.form.get("user_email")
         password_entered = request.form.get("user_password")
 
+        # extract similar information from the database
         query = "SELECT * FROM users WHERE email=?"
         user_info = create_table(DATABASE, query, (email_entered,))
 
@@ -273,6 +324,7 @@ def render_login_page():
         if not bcrypt.check_password_hash(user_password, password_entered):
             return redirect("/login?error=invalid+email+or+password")
 
+        # saves user details to the global session dict
         session["user_id"] = user_id
         session["first_name"] = user_first_name
         session["last_name"] = user_last_name
@@ -284,6 +336,10 @@ def render_login_page():
 
 @app.route('/signup', methods=["GET", "POST"])
 def render_signup_page():
+    """
+    renders a page where users signup and create an account with us
+    :return: returns a rendered signup.html
+    """
     if request.method == "POST":
         # get all the data posted to the server from user
         user_first_name = request.form.get("user_first_name")
@@ -322,6 +378,10 @@ def render_signup_page():
 
 @app.route("/logout")
 def logout():
+    """
+    clears the session dict indicating a logout request has occured
+    :return: returns a redirect back to the home page
+    """
     session.clear()
     return redirect("/?message=see+you+next+time")
 
