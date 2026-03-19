@@ -1,3 +1,15 @@
+const divElements = document.getElementsByClassName('.hidden_div');
+
+    for (let div of divElements) {
+        div.addEventListener('')
+        div.style.display = 'none';
+    }
+
+const resetButton = document.getElementById('reset_button')
+    resetButton.addEventListener('click', function () {
+        if ()
+    })
+
 function sendToSerial(message) {
     fetch('/log_to_console', {
         method: 'POST',
@@ -31,6 +43,6 @@ function showDiv(selectElement, target_div_id) {
     }
 }
 
-function clearForm(form) {
-    form.reset()
+function resetHiddenDiv() {
+
 }

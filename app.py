@@ -96,9 +96,6 @@ def render_all_meetings():
     if request.method == "POST":
         order_method = request.form.get("order")  # returns strings 'date' or 'subject'
         order_type = request.form.get("order_type")  # returns strings 'ascending' or 'descending'
-
-        print(order_method)
-        print(order_type)
         return render_template("meetings.html")
 
     # this is a query that gets the relevant coloumns from multiple tables (relational tables)

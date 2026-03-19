@@ -27,7 +27,7 @@
             <div class="form-group">
                 <div class="form-label">Filter By</div>
                 <div class="form-element">
-                    <select name="filter" onchange="showDiv(this, this.value)">
+                    <select name="filter" onchange="showDiv(this, this.value)" onreset="resetHiddenDiv()">
                         <option value="" disabled selected>-- Select an option --</option>
                         <option value="subject">Subject</option>
                         <option value="date">Date</option>
@@ -40,12 +40,11 @@
                     <div class="form-label">Pick a date to Filter: </div>
                     <div class="form-element">
                         <select name="date_entered">
+                            <option value="" disabled selected>-- Select an option --</option>
                             {% for meeting in meetings %}
-                                <option value=""
+                                <option value="{{ meeting[0] }}">{{ meeting[0] }}</option>
                             {% endfor %}
                         </select>
-
-
                     </div>
                 </div>
             </div>
@@ -55,6 +54,7 @@
                     <div class="form-label">Pick Subject Filter</div>
                     <div class="form-element">
                         <select name="subject_id">
+                            <option value="" disabled selected>-- Select an option --</option>
                             {% for subject in subjects %}
                                 <option value="{{ subject[0] }}">{{ subject[1] }}</option>
                             {% endfor %}
@@ -68,7 +68,7 @@
                 <div class="form-element"><input type="submit" value="Update"></div>
             </div>
 
-            <button onclick="">
+            <button id="reset_button" type="reset">Reset Filters</button>
         </form>
     </div>
 
