@@ -1,15 +1,4 @@
-const divElements = document.getElementsByClassName('.hidden_div');
-
-    for (let div of divElements) {
-        div.addEventListener('')
-        div.style.display = 'none';
-    }
-
-const resetButton = document.getElementById('reset_button')
-    resetButton.addEventListener('click', function () {
-        if ()
-    })
-
+// Functions
 function sendToSerial(message) {
     fetch('/log_to_console', {
         method: 'POST',
@@ -27,7 +16,6 @@ function showDiv(selectElement, target_div_id) {
 
     // Get all elements with the class 'hidden-div'
     var divs = document.getElementsByClassName('hidden_div');
-
     // Hide all divs
     for (var i = 0; i < divs.length; i++) {
         divs[i].style.display = 'none';
@@ -41,8 +29,30 @@ function showDiv(selectElement, target_div_id) {
             targetDiv.style.display = 'block'; // Or 'inline-block', depending on layout needs
         }
     }
+
+    // reset the other hidden div values
+    const hiddenDivs = document.getElementsByClassName("hidden_div");
+    for (let i=0; i < hiddenDivs.length; i++) {
+        if (hiddenDivs[i].id != target_div_id) {
+            sendToSerial(hiddenDivs[i].value)
+            hiddenDivs[i].value = hiddenDivs[i].defaultSelected;
+            sendToSerial((hiddenDivs[i].value))
+        }
+    }
+
 }
 
-function resetHiddenDiv() {
+function hideHiddenDiv() {
+    const hiddenDivs = document.getElementsByClassName("hidden_div")
+    for (let i=0; i < hiddenDivs.length; i++) {
+        hiddenDivs[i].style.display = 'none';
+    }
+}
 
+// MAIN
+document.addEventListener("DOMContentLoaded", main);
+
+function main() {
+    const resetButton = document.getElementById("reset_button");
+    resetButton.addEventListener("click", hideHiddenDiv);
 }

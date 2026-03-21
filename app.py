@@ -96,6 +96,7 @@ def render_all_meetings():
     if request.method == "POST":
         order_method = request.form.get("order")  # returns strings 'date' or 'subject'
         order_type = request.form.get("order_type")  # returns strings 'ascending' or 'descending'
+        print(request.form.get("filter"))
         return render_template("meetings.html")
 
     # this is a query that gets the relevant coloumns from multiple tables (relational tables)
@@ -124,6 +125,7 @@ def render_all_meetings():
     # connection and cursor execution of queries
     subjects = create_table(DATABASE, subjects_query)
     results = create_table(DATABASE, query)
+
     return render_template("meetings.html", meetings=results, subjects=subjects)
 
 
