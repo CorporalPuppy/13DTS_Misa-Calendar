@@ -169,7 +169,7 @@ def render_calendar_page():
     date_query = ", ".join("?" for _ in next_day_datetime_str)  # joins the dates seperated by a comma
     query = f"""SELECT * FROM meetings WHERE meeting_date IN ({date_query})"""
     meetings_list = create_table(DATABASE, query, next_day_datetime_str)  # runs a query checking for classes that match
-
+    print(meetings_list)
     # initialize an empty 2d list with 7 days and 48 values inside each
     timetable = []  # will be the list that will have
     # note that the timetable[0] will be a list of the time for a single day
@@ -190,8 +190,11 @@ def render_calendar_page():
         start_block = start_time.hour * 2 + (start_time.minute // 30)
         end_block = end_time.hour * 2 + (start_time.minute // 30)
 
+        print(start_block)
+        print(end_block)
         # update timetable to 1's
         for block in range(start_block, end_block):
+            print('added')
             timetable[day_index][block] = 1
 
     return render_template('calendar.html', timetable=timetable, datetimes=next_7days_datetime, logged_in=is_logged_in())
