@@ -10,33 +10,30 @@ function sendToSerial(message) {
 }
 
 
-function showDiv(selectElement, target_div_id) {
+function showDiv(selectElement) {
     // Get the value of the selected option
-    var selectedValue = selectElement.value;
+    const selectedValue = selectElement.value;
 
     // Get all elements with the class 'hidden-div'
-    var divs = document.getElementsByClassName('hidden_div');
+    const divs = document.getElementsByClassName('hidden_div');
     // Hide all divs
-    for (var i = 0; i < divs.length; i++) {
+    for (let i = 0; i < divs.length; i++) {
         divs[i].style.display = 'none';
     }
 
-    target_div_id = target_div_id + "_filter_option"
+    const targetDiv = document.getElementById(selectElement.value + "_filter_option");
     // Show the specific div that matches the selected value
-    if (selectedValue !== "none") {
-        var targetDiv = document.getElementById(target_div_id);
-        if (targetDiv) {
-            targetDiv.style.display = 'block'; // Or 'inline-block', depending on layout needs
-        }
+    if (selectedValue !== "none" && targetDiv) {
+        targetDiv.style.display = 'block'; // Or 'inline-block', depending on layout needs
     }
 
     // reset the other hidden div values
     const hiddenDivs = document.getElementsByClassName("hidden_div");
     for (let i=0; i < hiddenDivs.length; i++) {
-        if (hiddenDivs[i].id != target_div_id) {
-            sendToSerial(hiddenDivs[i].value)
-            hiddenDivs[i].value = hiddenDivs[i].defaultSelected;
-            sendToSerial((hiddenDivs[i].value))
+        // Reset the input values that are not being used right now
+        if (hiddenDivs[i].id !== targetDiv.id) {
+
+            hiddenDivs[i].value = ""
         }
     }
 
