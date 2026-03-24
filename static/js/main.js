@@ -26,17 +26,6 @@ function showDiv(selectElement) {
     if (selectedValue !== "none" && targetDiv) {
         targetDiv.style.display = 'block'; // Or 'inline-block', depending on layout needs
     }
-
-    // reset the other hidden div values
-    const hiddenDivs = document.getElementsByClassName("hidden_div");
-    for (let i=0; i < hiddenDivs.length; i++) {
-        // Reset the input values that are not being used right now
-        if (hiddenDivs[i].id !== targetDiv.id) {
-
-            hiddenDivs[i].value = ""
-        }
-    }
-
 }
 
 function hideHiddenDiv() {

@@ -3,74 +3,26 @@
 {% block main %}
     <div class="container">
         <form class="myform" method="post">
-            <div class="form-group">
-                <div class="form-label">Order By: </div>
-                <div class="form-element">
-                    <select name="order">
-                        <option value="" disabled selected>-- Select an option --</option>
-                        <option value="date">Date</option>
-                        <option value="subject">Subject</option>
-                    </select>
-                </div>
+            <div>
+                <table>
+                    <tr>
+                        <th>Order By</th>
+                        <td>
+                            <input type="radio" name="" value="">
+                            <label></label>
+                        </td>
+                    </tr>
+                </table>
             </div>
 
-            <div class="form-group">
-                <div class="form-label">In: </div>
-                <div class="form-element">
-                    <select name="order_type">
-                        <option value="ascending">Ascending Order</option>
-                        <option value="descending">Descending Order</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <div class="form-label">Filter By</div>
-                <div class="form-element">
-                    <select name="filter" onchange="showDiv(this)">
-                        <option value="" disabled selected>-- Select an option --</option>
-                        <option value="subject">Subject</option>
-                        <option value="date">Date</option>
-                    </select>
-                </div>
-            </div>
-
-            <div id="date_filter_option" class="hidden_div">
-                <div class="form-group">
-                    <div class="form-label">Pick a date to Filter: </div>
-                    <div class="form-element">
-                        <select name="date_entered">
-                            <option value="" disabled selected>-- Select an option --</option>
-                            {% for meeting in meetings %}
-                                <option value="{{ meeting[0] }}">{{ meeting[0] }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div id="subject_filter_option" class="hidden_div">
-                <div class="form-group">
-                    <div class="form-label">Pick Subject Filter</div>
-                    <div class="form-element">
-                        <select name="subject_id">
-                            <option value="" disabled selected>-- Select an option --</option>
-                            {% for subject in subjects %}
-                                <option value="{{ subject[0] }}">{{ subject[1] }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-            </div>
 
             <div class="form-group">
                 <div class="form-label"></div>
                 <div class="form-element"><input type="submit" value="Update"></div>
             </div>
-
-            <button id="reset_button" type="reset">Reset Filters</button>
         </form>
     </div>
+
 
     <div class="container">
         <div class="products">
